@@ -2,25 +2,30 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\User;
-use Illuminate\Validation\ValidationException;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
     public function login(Request $request)
     {
-        $credentials = $request->validate([
+        $data = $request->validate([
             'username' => 'required|string',
             'password' => 'required|string',
         ]);
-        if (Auth::attempt($credentials)) {
+
+        // Members can sign in with their username or their email.
+        $field = filter_var($data['username'], FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+
+        if (Auth::attempt([$field => $data['username'], 'password' => $data['password']], $request->boolean('remember'))) {
             $request->session()->regenerate();
-            return redirect()->intended('announcements');
+
+            return redirect()->intended(route('announcement'))
+                ->with('success', 'Bienvenue ' . Auth::user()->username . ' !');
         }
-        return redirect()->route('home')->with('error', 'Invalid credentials');
+
+        return back()->withInput($request->only('username'))->with('error', 'Identifiants incorrects.');
     }
 
     public function logout(Request $request)
@@ -28,35 +33,27 @@ class AuthController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        return redirect('/');
+
+        return redirect()->route('home');
     }
 
     public function register(Request $request)
     {
-        $validatedData = $request->validate([
-            'username' => 'required|string|max:255|unique:users',
+        $data = $request->validate([
+            'username' => 'required|string|max:255|alpha_dash|unique:users',
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8|confirmed',
-            'phone' => 'required|string|max:10|min:10',
+            'phone' => 'required|digits:10|unique:users',
             'gender' => 'required|string|in:Homme,Femme',
         ]);
-        $user = User::create([
-            'username' => $validatedData['username'],
-            'first_name' => $validatedData['first_name'],
-            'last_name' => $validatedData['last_name'],
-            'email' => $validatedData['email'],
-            'password' => bcrypt($validatedData['password']),
-            'phone' => $validatedData['phone'],
-            'gender' => $validatedData['gender'],
-        ]);
-        if ($user) {
-            Auth::login($user);
-            $request->session()->regenerate();
-            return redirect()->route('announcements')->with('success', 'You have successfully registered');
-        } else {
-            return redirect()->route('home')->with('error', 'Failed to register user');
-        }
+
+        $user = User::create($data);
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect()->route('announcement')->with('success', 'Votre compte a été créé avec succès.');
     }
 }

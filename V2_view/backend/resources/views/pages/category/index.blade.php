@@ -1,47 +1,49 @@
 @extends('layouts.app')
 
+@section('title', 'Gestion des catégories')
+
 @section('content')
-    <div class="table-responsive rounded col-11 mx-auto mt-2">
-        @if ($category->isEmpty())
-            <h1 class="text-center mt-5">Aucune categorie</h1>
-        @else
-            <a href="{{ route('create_category') }}" class="btn btn-success text-white">Ajouter des ctaegories</a>
-            <table class="table table-hover">
-                <caption class="text-center">Liste des categories</caption>
-                <thead style="border-bottom:2px black solid">
-                    <tr>
-                        <th class="py-3 text-center col-2">category</th>
-                        <th class="py-3 text-center col-2">sub category</th>
-                        <th class="py-3 text-center col-6">description</th>
-                        @if (auth()->check())
-                            <th class="py-3 text-center col-1">Editer</th>
-                            <th class="py-3 text-center col-1">Supprimer</th>
-                        @endif
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($category as $cat)
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h1 class="qa-page-title">Gestion des catégories</h1>
+        <a href="{{ route('create_category') }}" class="btn btn-primary">+ Ajouter une catégorie</a>
+    </div>
+    @if ($category->isEmpty())
+        @include('components.announcement.empty', ['title' => 'Aucune catégorie'])
+    @else
+        <div class="qa-card overflow-hidden">
+            <div class="table-responsive">
+                <table class="table qa-table">
+                    <thead>
                         <tr>
-                            <td class="py-3 text-center">{{ $cat->cat }}</td>
-                            <td class="py-3 text-center">{{ $cat->sub_cat }}</td>
-                            <td class="py-3 text-center">{{ $cat->description }}</td>
-                            @if (auth()->check() && auth()->user()->role == 'admin')
-                                <td class="py-3 text-center">
-                                    <a href="{{ route('edit_category', $cat->id) }}" class="btn btn-primary">Editer</a>
-                                </td>
-                                <td class="py-3 text-center">
-                                    <form action="{{ route('delete_category', $cat->id) }}" method="POST">
+                            <th>Catégorie</th>
+                            <th>Sous-catégorie</th>
+                            <th>Description</th>
+                            <th>Annonces</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($category as $cat)
+                            <tr>
+                                <td><span class="qa-badge">{{ ucfirst($cat->cat) }}</span></td>
+                                <td class="fw-semibold">{{ $cat->sub_cat }}</td>
+                                <td class="text-muted">{{ $cat->description }}</td>
+                                <td>{{ $cat->announcements_count }}</td>
+                                <td class="text-end text-nowrap">
+                                    <a href="{{ route('edit_category', $cat->id) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                                    <form action="{{ route('delete_category', $cat->id) }}" method="POST" class="d-inline"
+                                        onsubmit="return confirm('Supprimer cette catégorie ?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-danger">Supprimer</button>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
                                     </form>
                                 </td>
-                            @endif
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-            {{ $category->links('vendor.pagination.bootstrap-5') }}
-        @endif
-    </div>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="d-flex justify-content-center mt-4">{{ $category->links('vendor.pagination.bootstrap-5') }}</div>
+    @endif
 @endsection

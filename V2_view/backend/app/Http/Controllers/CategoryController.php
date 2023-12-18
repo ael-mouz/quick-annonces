@@ -2,89 +2,67 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use Illuminate\Http\Request;
-use App\Models\category;
+use Illuminate\Validation\Rule;
 
 class CategoryController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        $category = category::paginate(7);
-        return view('pages.category.index', [
-            'category' => $category,
-        ]);
+        $category = Category::withCount('announcements')->orderBy('cat')->orderBy('sub_cat')->paginate(10);
+
+        return view('pages.category.index', compact('category'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        return view('pages.category.create');
+        return view('pages.category.create', ['groups' => Category::GROUPS, 'labels' => Category::GROUP_LABELS]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        $request->validate([
-            'cat' => 'required',
-            'sub_cat' => 'required',
-            'description' => 'required',
-        ]);
+        Category::create($this->validated($request));
 
-        Category::create($request->all());
-
-        return redirect()->route('show_category')->with('success', 'Category created successfully.');
+        return redirect()->route('show_category')->with('success', 'Catégorie ajoutée avec succès.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        $category = Category::findOrFail($id);
-        return view('pages.category.show', compact('category'));
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(string $id)
     {
-        $category = Category::findOrFail($id);
-        return view('pages.category.edit', compact('category'));
+        return view('pages.category.edit', [
+            'category' => Category::findOrFail($id),
+            'groups' => Category::GROUPS,
+            'labels' => Category::GROUP_LABELS,
+        ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, string $id)
     {
-        $request->validate([
-            'cat' => 'required',
-            'sub_cat' => 'required',
-            'description' => 'required',
-        ]);
+        Category::findOrFail($id)->update($this->validated($request));
 
-        $category = Category::findOrFail($id);
-        $category->update($request->all());
-
-        return redirect()->route('show_category')->with('success', 'Category updated successfully.');
+        return redirect()->route('show_category')->with('success', 'Catégorie mise à jour avec succès.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(string $id)
     {
-        $category = Category::findOrFail($id);
+        $category = Category::withCount('announcements')->findOrFail($id);
+
+        if ($category->announcements_count > 0) {
+            return redirect()->route('show_category')
+                ->with('error', 'Impossible de supprimer une catégorie qui contient des annonces.');
+        }
+
         $category->delete();
 
-        return redirect()->route('show_category')->with('success', 'Category deleted successfully.');
+        return redirect()->route('show_category')->with('success', 'Catégorie supprimée avec succès.');
+    }
+
+    private function validated(Request $request): array
+    {
+        return $request->validate([
+            'cat' => ['required', Rule::in(array_values(Category::GROUPS))],
+            'sub_cat' => 'required|string|max:255',
+            'description' => 'required|string|max:255',
+        ]);
     }
 }

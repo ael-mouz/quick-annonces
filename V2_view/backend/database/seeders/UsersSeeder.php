@@ -2,24 +2,21 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
 use App\Models\User;
+use Illuminate\Database\Seeder;
 
 class UsersSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
+        // Set ADMIN_PASSWORD / DEMO_USER_PASSWORD in production.
         $users = [
             [
                 'username' => 'admin',
                 'first_name' => 'Ahmad',
-                'last_name' => 'ali',
+                'last_name' => 'Ali',
                 'email' => 'admin@example.com',
-                'password' =>  bcrypt('admin'),
+                'password' => env('ADMIN_PASSWORD', 'admin'),
                 'phone' => '0600000000',
                 'gender' => 'Homme',
                 'role' => 'admin',
@@ -29,7 +26,7 @@ class UsersSeeder extends Seeder
                 'first_name' => 'Kamal',
                 'last_name' => 'User',
                 'email' => 'user@example.com',
-                'password' => bcrypt('user'),
+                'password' => env('DEMO_USER_PASSWORD', 'user'),
                 'phone' => '0500000000',
                 'gender' => 'Homme',
                 'role' => 'user',
@@ -37,7 +34,7 @@ class UsersSeeder extends Seeder
         ];
 
         foreach ($users as $user) {
-            User::create($user);
+            User::updateOrCreate(['username' => $user['username']], $user);
         }
     }
 }

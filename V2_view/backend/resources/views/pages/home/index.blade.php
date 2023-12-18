@@ -1,8 +1,7 @@
-@extends('layouts.app')
+@extends('layouts.app', ['showSteps' => true])
+
+@section('title', 'Bienvenue')
 
 @section('content')
-<div class="container-fluid">
-    <br>
     @include('components.auth.register')
-</div>
 @endsection

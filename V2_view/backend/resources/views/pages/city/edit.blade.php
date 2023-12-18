@@ -1,24 +1,17 @@
 @extends('layouts.app')
 
+@section('title', 'Modifier la ville')
+
 @section('content')
-    <div class="row" id="register">
-        <form action="{{ route('update_city', $city->id) }}" method="POST" enctype="multipart/form-data">
+    <div class="qa-card p-4 qa-form">
+        <form action="{{ route('update_city', $city->id) }}" method="POST">
             @csrf
             @method('PUT')
-            <br>
-            <div class="bar-banner">
-                <img src="{{ asset('img/banner.svg') }}" alt="user">
-                <div class="bar-banner-title">
-                    <img src="{{ asset('img/lock.svg') }}" alt="user">
-                    <span>Ajouter des villes</span>
-                </div>
-            </div>
-            <input type="text" name="name" class="mb-1 mt-2 form-control" value="{{ $city->name }}"
-                placeholder="name" autocomplete="off" required>
-            <input type="number" name="zip_code" class="mb-1 form-control"
-                value="{{ $city->zip_code }}"placeholder="zip code" autocomplete="off" required>
-            <div class="form-group">
-                <button type="submit" class="btn btn-primary">Ajouter</button>
+            @include('components.sidebar.menu-title', ['title' => 'Modifier la ville'])
+            @include('pages.city._form')
+            <div class="d-flex justify-content-end gap-2">
+                <a href="{{ route('show_city') }}" class="btn btn-light">Annuler</a>
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
             </div>
         </form>
     </div>

@@ -2,193 +2,56 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
 use App\Models\Announcement;
 use App\Models\Category;
 use App\Models\City;
+use App\Models\User;
+use Illuminate\Database\Seeder;
 
 class AnnouncementSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        $categories = Category::pluck('id')->toArray();
-        $cities = City::pluck('id')->toArray();
+        $member = User::where('username', 'user')->first();
+        $admin = User::where('username', 'admin')->first();
 
-        $announcements = [
-            [
-                'username' => 'John Doe',
-                'email' => 'johndoe@example.com',
-                'category' => $categories[array_rand($categories)],
-                'city' => $cities[array_rand($cities)],
-                'title' => 'Example Announcement 1',
-                'description' => 'This is an example announcement.',
-                'price' => 100.00,
-                'picture_1' => 'example1.jpg',
-                'picture_2' => 'example2.jpg',
-                'picture_3' => 'example3.jpg',
-                'picture_4' => 'example4.jpg',
-                'picture_5' => 'example5.jpg',
-                'is_validated' => true,
-            ],
-            [
-                'username' => 'Jane Smith',
-                'email' => 'janesmith@example.com',
-                'category' => $categories[array_rand($categories)],
-                'city' => $cities[array_rand($cities)],
-                'title' => 'Example Announcement 2',
-                'description' => 'This is another example announcement.',
-                'price' => 200.00,
-                'picture_1' => 'example6.jpg',
-                'picture_2' => 'example7.jpg',
-                'picture_3' => 'example8.jpg',
-                'picture_4' => 'example9.jpg',
-                'picture_5' => 'example10.jpg',
-                'is_validated' => false,
-            ],
-            [
-                'username' => 'Mark Johnson',
-                'email' => 'markjohnson@example.com',
-                'category' => $categories[array_rand($categories)],
-                'city' => $cities[array_rand($cities)],
-                'title' => 'Example Announcement 3',
-                'description' => 'This is a sample announcement.',
-                'price' => 150.00,
-                'picture_1' => 'example11.jpg',
-                'picture_2' => 'example12.jpg',
-                'picture_3' => 'example13.jpg',
-                'picture_4' => 'example14.jpg',
-                'picture_5' => 'example15.jpg',
-                'is_validated' => true,
-            ],
-            [
-                'username' => 'Adam Smith',
-                'email' => 'adamsmith@example.com',
-                'category' => $categories[array_rand($categories)],
-                'city' => $cities[array_rand($cities)],
-                'title' => 'Example Announcement 4',
-                'description' => 'This is another example announcement.',
-                'price' => 250.00,
-                'picture_1' => 'example16.jpg',
-                'picture_2' => 'example17.jpg',
-                'picture_3' => 'example18.jpg',
-                'picture_4' => 'example19.jpg',
-                'picture_5' => 'example20.jpg',
-                'is_validated' => false,
-            ],
-            [
-                'username' => 'Sarah Thompson',
-                'email' => 'sarahthompson@example.com',
-                'category' => $categories[array_rand($categories)],
-                'city' => $cities[array_rand($cities)],
-                'title' => 'Example Announcement 5',
-                'description' => 'This is another example announcement.',
-                'price' => 300.00,
-                'picture_1' => 'example21.jpg',
-                'picture_2' => 'example22.jpg',
-                'picture_3' => 'example23.jpg',
-                'picture_4' => 'example24.jpg',
-                'picture_5' => 'example25.jpg',
-                'is_validated' => true,
-            ],
-            [
-                'username' => 'Michael Davis',
-                'email' => 'michaeldavis@example.com',
-                'category' => $categories[array_rand($categories)],
-                'city' => $cities[array_rand($cities)],
-                'title' => 'Example Announcement 6',
-                'description' => 'This is another example announcement.',
-                'price' => 400.00,
-                'picture_1' => 'example26.jpg',
-                'picture_2' => 'example27.jpg',
-                'picture_3' => 'example28.jpg',
-                'picture_4' => 'example29.jpg',
-                'picture_5' => 'example30.jpg',
-                'is_validated' => false,
-            ],
-            [
-                'username' => 'Emily Wilson',
-                'email' => 'emilywilson@example.com',
-                'category' => $categories[array_rand($categories)],
-                'city' => $cities[array_rand($cities)],
-                'title' => 'Example Announcement 7',
-                'description' => 'This is another example announcement.',
-                'price' => 350.00,
-                'picture_1' => 'example31.jpg',
-                'picture_2' => 'example32.jpg',
-                'picture_3' => 'example33.jpg',
-                'picture_4' => 'example34.jpg',
-                'picture_5' => 'example35.jpg',
-                'is_validated' => true,
-            ],
-            [
-                'username' => 'David Johnson',
-                'email' => 'davidjohnson@example.com',
-                'category' => $categories[array_rand($categories)],
-                'city' => $cities[array_rand($cities)],
-                'title' => 'Example Announcement 8',
-                'description' => 'This is another example announcement.',
-                'price' => 500.00,
-                'picture_1' => 'example36.jpg',
-                'picture_2' => 'example37.jpg',
-                'picture_3' => 'example38.jpg',
-                'picture_4' => 'example39.jpg',
-                'picture_5' => 'example40.jpg',
-                'is_validated' => false,
-            ],
-            [
-                'username' => 'Sophia Anderson',
-                'email' => 'sophiaanderson@example.com',
-                'category' => $categories[array_rand($categories)],
-                'city' => $cities[array_rand($cities)],
-                'title' => 'Example Announcement 9',
-                'description' => 'This is another example announcement.',
-                'price' => 450.00,
-                'picture_1' => 'example41.jpg',
-                'picture_2' => 'example42.jpg',
-                'picture_3' => 'example43.jpg',
-                'picture_4' => 'example44.jpg',
-                'picture_5' => 'example45.jpg',
-                'is_validated' => true,
-            ],
-            [
-                'username' => 'Oliver Thompson',
-                'email' => 'oliverthompson@example.com',
-                'category' => $categories[array_rand($categories)],
-                'city' => $cities[array_rand($cities)],
-                'title' => 'Example Announcement 10',
-                'description' => 'This is another example announcement.',
-                'price' => 550.00,
-                'picture_1' => 'example46.jpg',
-                'picture_2' => 'example47.jpg',
-                'picture_3' => 'example48.jpg',
-                'picture_4' => 'example49.jpg',
-                'picture_5' => 'example50.jpg',
-                'is_validated' => false,
-            ],
-            [
-                'username' => 'admin',
-                'email' => 'admin@example.com',
-                'category' => $categories[array_rand($categories)],
-                'city' => $cities[array_rand($cities)],
-                'title' => 'Example Announcement 10',
-                'description' => 'This is another example announcement.',
-                'price' => 550.00,
-                'picture_1' => 'example46.jpg',
-                'picture_2' => 'example47.jpg',
-                'picture_3' => 'example48.jpg',
-                'picture_4' => 'example49.jpg',
-                'picture_5' => 'example50.jpg',
-                'is_validated' => true,
-            ],
-            // Add more announcements here
+        $ads = [
+            ['Appartements', 'Casablanca', 'Appartement 3 pièces à Maârif', 'Bel appartement lumineux de 95 m², 2 chambres, salon, cuisine équipée, proche du tramway.', 950000, true],
+            ['Maisons', 'Marrakech', 'Villa avec piscine à louer', 'Villa de 4 chambres avec jardin et piscine, idéale pour les familles. Disponible au mois.', 15000, true],
+            ['Téléphones', 'Rabat', 'iPhone 13 128 Go comme neuf', 'Très bon état, batterie 91 %, vendu avec boîte et chargeur.', 5200, true],
+            ['Ordinateurs', 'Fes', 'PC portable Lenovo ThinkPad', 'Core i5, 16 Go RAM, SSD 512 Go. Parfait pour les études et le travail.', 4300, true],
+            ['Jeux vidéo et consoles', 'Tangier', 'PlayStation 5 + 2 manettes', 'Console en parfait état avec deux manettes et trois jeux.', 4800, true],
+            ['Meubles', 'Agadir', 'Salon marocain complet', 'Salon traditionnel 6 places, tissu neuf, table incluse.', 7000, true],
+            ['Electroménager', 'Meknes', 'Réfrigérateur Samsung No Frost', 'Réfrigérateur 400 L, classe A+, utilisé un an.', 3500, true],
+            ['Voitures', 'Casablanca', 'Dacia Logan 2019 diesel', '85 000 km, première main, carnet d\'entretien complet.', 98000, true],
+            ['Motos', 'Kenitra', 'Scooter Yamaha 125', 'Scooter fiable, entretien récent, papiers en règle.', 14000, true],
+            ['Offres d\'emploi', 'Rabat', 'Développeur web junior (Laravel)', 'Agence digitale recrute un développeur Laravel / React. Stage possible.', 6000, true],
+            ['Cours', 'Oujda', 'Cours de mathématiques à domicile', 'Professeur expérimenté, tous niveaux du collège au bac.', 150, true],
+            ['Vêtements', 'Tetouan', 'Veste en cuir homme taille L', 'Veste en cuir véritable, portée deux fois.', 600, true],
+            ['Sacs et accessoires', 'Casablanca', 'Sac à main en cuir', 'Sac neuf, couleur camel, jamais utilisé.', 450, false],
+            ['Tablettes', 'Marrakech', 'iPad Air 4e génération', 'Avec étui et stylet, écran sans rayure.', 3900, false],
         ];
 
-        foreach ($announcements as $announcement) {
-            Announcement::create($announcement);
+        foreach ($ads as $i => [$subCat, $cityName, $title, $description, $price, $validated]) {
+            $owner = $i % 3 === 0 ? $admin : $member;
+            $category = Category::where('sub_cat', $subCat)->first() ?? Category::first();
+            $city = City::where('name', $cityName)->first() ?? City::first();
+
+            Announcement::forceCreate([
+                'user_id' => $owner->id,
+                'username' => $owner->username,
+                'email' => $owner->email,
+                'phone' => $owner->phone,
+                'category' => $category->id,
+                'city' => $city->id,
+                'title' => $title,
+                'description' => $description,
+                'price' => $price,
+                'picture_1' => 'placeholder.png',
+                'is_validated' => $validated,
+                'created_at' => now()->subDays(count($ads) - $i),
+                'updated_at' => now()->subDays(count($ads) - $i),
+            ]);
         }
     }
 }

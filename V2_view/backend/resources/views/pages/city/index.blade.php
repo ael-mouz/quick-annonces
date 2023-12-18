@@ -1,45 +1,47 @@
 @extends('layouts.app')
 
+@section('title', 'Gestion des villes')
+
 @section('content')
-    <div class="table-responsive rounded col-11 mx-auto mt-2">
-        @if ($city->isEmpty())
-            <h1 class="text-center mt-5">Aucune ville</h1>
-        @else
-            <a href="{{ route('create_city') }}" class="btn btn-success text-white">Ajouter des villes</a>
-            <table class="table table-hover">
-                <caption class="text-center">Liste des villes</caption>
-                <thead style="border-bottom:2px black solid">
-                    <tr>
-                        <th class="py-3 text-center col-2">zip code</th>
-                        <th class="py-3 text-center col-8">name</th>
-                        @if (auth()->check())
-                            <th class="py-3 text-center col-1">Editer</th>
-                            <th class="py-3 text-center col-1">Supprimer</th>
-                        @endif
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($city as $Itemcity)
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h1 class="qa-page-title">Gestion des villes</h1>
+        <a href="{{ route('create_city') }}" class="btn btn-primary">+ Ajouter une ville</a>
+    </div>
+    @if ($city->isEmpty())
+        @include('components.announcement.empty', ['title' => 'Aucune ville'])
+    @else
+        <div class="qa-card overflow-hidden">
+            <div class="table-responsive">
+                <table class="table qa-table">
+                    <thead>
                         <tr>
-                            <td class="py-3 text-center"><strong>{{ $Itemcity->zip_code }}</strong></td>
-                            <td class="py-3 text-center">{{ $Itemcity->name }}</td>
-                            @if (auth()->check() && auth()->user()->role == 'admin')
-                                <td class="py-3 text-center">
-                                    <a href="{{ route('edit_city', $Itemcity->id) }}" class="btn btn-primary">Editer</a>
-                                </td>
-                                <td class="py-3 text-center">
-                                    <form action="{{ route('delete_city', $Itemcity->id) }}" method="POST">
+                            <th>Ville</th>
+                            <th>Code postal</th>
+                            <th>Annonces</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($city as $ct)
+                            <tr>
+                                <td class="fw-semibold">{{ $ct->name }}</td>
+                                <td>{{ $ct->zip_code }}</td>
+                                <td>{{ $ct->announcements_count }}</td>
+                                <td class="text-end text-nowrap">
+                                    <a href="{{ route('edit_city', $ct->id) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                                    <form action="{{ route('delete_city', $ct->id) }}" method="POST" class="d-inline"
+                                        onsubmit="return confirm('Supprimer cette ville ?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-danger">Supprimer</button>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
                                     </form>
                                 </td>
-                            @endif
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-            {{ $city->links('vendor.pagination.bootstrap-5') }}
-        @endif
-    </div>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="d-flex justify-content-center mt-4">{{ $city->links('vendor.pagination.bootstrap-5') }}</div>
+    @endif
 @endsection

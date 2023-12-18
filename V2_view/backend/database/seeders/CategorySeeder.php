@@ -4,7 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use App\Models\category;
+use App\Models\Category;
 class CategorySeeder extends Seeder
 {
     /**
@@ -50,42 +50,42 @@ class CategorySeeder extends Seeder
             ],
             /*************************************** */
             [
-                'cat' => 'multimidia',
+                'cat' => 'multimedia',
                 'sub_cat' => 'Téléphones',
                 'description' => 'Téléphones portables, smartphones et accessoires',
             ],
             [
-                'cat' => 'multimidia',
+                'cat' => 'multimedia',
                 'sub_cat' => 'Tablettes',
                 'description' => 'Tablettes et accessoires',
             ],
             [
-                'cat' => 'multimidia',
+                'cat' => 'multimedia',
                 'sub_cat' => 'Ordinateurs',
                 'description' => 'Ordinateurs, ordinateurs portables et accessoires',
             ],
             [
-                'cat' => 'multimidia',
+                'cat' => 'multimedia',
                 'sub_cat' => 'TV et vidéo',
                 'description' => 'TV, vidéo et accessoires',
             ],
             [
-                'cat' => 'multimidia',
+                'cat' => 'multimedia',
                 'sub_cat' => 'Jeux vidéo et consoles',
                 'description' => 'Jeux vidéo, consoles et accessoires',
             ],
             [
-                'cat' => 'multimidia',
+                'cat' => 'multimedia',
                 'sub_cat' => 'Appareils photo et caméras',
                 'description' => 'Appareils photo et caméras',
             ],
             [
-                'cat' => 'multimidia',
+                'cat' => 'multimedia',
                 'sub_cat' => 'Audio et vidéo',
                 'description' => 'Audio et vidéo',
             ],
             [
-                'cat' => 'multimidia',
+                'cat' => 'multimedia',
                 'sub_cat' => 'Autres',
                 'description' => 'Autres appareils multimédia',
             ],
@@ -211,7 +211,7 @@ class CategorySeeder extends Seeder
         ];
 
         foreach ($category as $cat) {
-            category::create($cat);
+            Category::create($cat);
         }
     }
 }

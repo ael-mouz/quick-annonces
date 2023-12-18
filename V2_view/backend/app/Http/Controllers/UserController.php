@@ -2,23 +2,32 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\User;
+use Illuminate\Http\Request;
+
 class UserController extends Controller
 {
-    public function delete($id)
-    {
-        $user = User::find($id);
-        if ($user) {
-            $user->delete();
-            return redirect()->route('users.index')->with('success', 'User deleted successfully');
-        } else {
-            return redirect()->route('users.index')->with('error', 'User not found');
-        }
-    }
     public function index()
     {
-        $users = User::paginate(8);
+        $users = User::orderBy('role')->orderBy('username')->paginate(8);
+
         return view('pages.users.index', ['users' => $users]);
+    }
+
+    public function delete(Request $request, $id)
+    {
+        $user = User::find($id);
+
+        if (!$user) {
+            return redirect()->route('show_users')->with('error', 'Utilisateur introuvable.');
+        }
+
+        if ($user->id === $request->user()->id) {
+            return redirect()->route('show_users')->with('error', 'Vous ne pouvez pas supprimer votre propre compte.');
+        }
+
+        $user->delete();
+
+        return redirect()->route('show_users')->with('success', 'Utilisateur supprimé avec succès.');
     }
 }

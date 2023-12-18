@@ -2,85 +2,63 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\City;
 use Illuminate\Http\Request;
-use App\Models\city;
+use Illuminate\Validation\Rule;
 
 class CityController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        $city = City::paginate(7);
+        $city = City::withCount('announcements')->orderBy('name')->paginate(10);
+
         return view('pages.city.index', compact('city'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         return view('pages.city.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        $request->validate([
-            'name' => 'required',
-            'zip_code' => 'required|integer',
-        ]);
+        City::create($this->validated($request));
 
-        City::create($request->all());
-
-        return redirect()->route('show_city')->with('success', 'City created successfully.');
+        return redirect()->route('show_city')->with('success', 'Ville ajoutée avec succès.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        $city = City::findOrFail($id);
-        return view('pages.city.show', compact('city'));
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(string $id)
     {
-        $city = City::findOrFail($id);
-        return view('pages.city.edit', compact('city'));
+        return view('pages.city.edit', ['city' => City::findOrFail($id)]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, string $id)
     {
-        $request->validate([
-            'name' => 'required',
-            'zip_code' => 'required|integer',
-        ]);
-
         $city = City::findOrFail($id);
-        $city->update($request->all());
+        $city->update($this->validated($request, $city->id));
 
-        return redirect()->route('show_city')->with('success', 'City updated successfully.');
+        return redirect()->route('show_city')->with('success', 'Ville mise à jour avec succès.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(string $id)
     {
-        $city = City::findOrFail($id);
+        $city = City::withCount('announcements')->findOrFail($id);
+
+        if ($city->announcements_count > 0) {
+            return redirect()->route('show_city')
+                ->with('error', 'Impossible de supprimer une ville qui contient des annonces.');
+        }
+
         $city->delete();
 
-        return redirect()->route('show_city')->with('success', 'City deleted successfully.');
+        return redirect()->route('show_city')->with('success', 'Ville supprimée avec succès.');
+    }
+
+    private function validated(Request $request, ?int $ignoreId = null): array
+    {
+        return $request->validate([
+            'name' => ['required', 'string', 'max:255', Rule::unique('city', 'name')->ignore($ignoreId)],
+            'zip_code' => 'required|integer|min:0',
+        ]);
     }
 }
