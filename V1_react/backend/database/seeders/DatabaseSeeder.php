@@ -14,18 +14,16 @@ class DatabaseSeeder extends Seeder
      */
     public function run()
     {
-        // Both apps can share one database: only seed it once.
-        if (\App\Models\User::query()->exists()) {
-            $this->command?->info('Database already seeded, skipping.');
+        // Both apps can share one database. Users and demo ads are safe to
+        // re-run; cities and categories are only created on a fresh database.
+        $fresh = !\App\Models\User::query()->exists();
 
-            return;
+        $this->call(UsersSeeder::class);
+
+        if ($fresh) {
+            $this->call([CitySeeder::class, CategorySeeder::class]);
         }
 
-        $this->call([
-            UsersSeeder::class,
-            CitySeeder::class,
-            CategorySeeder::class,
-            AnnouncementSeeder::class,
-        ]);
+        $this->call(AnnouncementSeeder::class);
     }
 }
