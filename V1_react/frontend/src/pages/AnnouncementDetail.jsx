@@ -99,7 +99,7 @@ const AnnouncementDetail = () => {
                             <StatusBadge validated={ann.is_validated} />
                         </div>
                         <h1 className="h3 mb-2">{ann.title}</h1>
-                        <div className="ad-price fs-3 mb-3">{formatPrice(ann.price)}</div>
+                        <div className="listing-price fs-3 mb-3">{formatPrice(ann.price)}</div>
                         <dl className="qa-contact mb-0">
                             <dt>Ville</dt>
                             <dd>{ann.city_relation?.name}</dd>

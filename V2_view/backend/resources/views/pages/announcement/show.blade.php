@@ -40,7 +40,7 @@
                     @include('components.announcement.status', ['ann' => $announcement])
                 </div>
                 <h1 class="h3 mb-2">{{ $announcement->title }}</h1>
-                <div class="ad-price fs-3 mb-3">@money($announcement->price)</div>
+                <div class="listing-price fs-3 mb-3">@money($announcement->price)</div>
                 <dl class="qa-contact mb-0">
                     <dt>Ville</dt>
                     <dd>{{ $announcement->cityRelation?->name }}</dd>

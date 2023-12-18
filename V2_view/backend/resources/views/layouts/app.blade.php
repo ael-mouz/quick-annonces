@@ -8,7 +8,7 @@
     <title>@hasSection('title')@yield('title') · @endif Quick Annonces</title>
     <link rel="icon" href="{{ asset('favicon.ico') }}">
     <link href="{{ asset('bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
-    <link href="{{ asset('css/styles.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/styles.css') }}?v={{ filemtime(public_path('css/styles.css')) }}" rel="stylesheet">
 </head>
 
 <body>
