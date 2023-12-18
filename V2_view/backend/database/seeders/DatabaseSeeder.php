@@ -14,6 +14,13 @@ class DatabaseSeeder extends Seeder
      */
     public function run()
     {
+        // Both apps can share one database: only seed it once.
+        if (\App\Models\User::query()->exists()) {
+            $this->command?->info('Database already seeded, skipping.');
+
+            return;
+        }
+
         $this->call([
             UsersSeeder::class,
             CitySeeder::class,

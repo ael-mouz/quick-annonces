@@ -1,101 +1,65 @@
 <?php
 
 namespace App\Http\Controllers;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Http\Request;
-use App\Models\User;
 
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    // /**
-    //  * Register a new user.
-    //  *
-    //  * @param  Request  $request
-    //  * @return \Illuminate\Http\JsonResponse
-    //  */
     public function register(Request $request)
     {
-        $request->validate([
-            'username' => 'required|string|unique:users',
-            'firstname' => 'required|string',
-            'lastname' => 'required|string',
-            'password' => 'required|string',
-            'c_password' => 'same:password', 
-            'email' => 'required|string|email|unique:users',
-            'phone' => 'string',
-            'gender' => 'string',
+        $data = $request->validate([
+            'username' => 'required|string|max:255|alpha_dash|unique:users',
+            'first_name' => 'required|string|max:255',
+            'last_name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users',
+            'password' => 'required|string|min:8|confirmed',
+            'phone' => 'required|digits:10|unique:users',
+            'gender' => 'required|string|in:Homme,Femme',
         ]);
 
-        $user = User::create([
-            'username' => $request->username,
-            'firstname' => $request->firstname,
-            'lastname' => $request->lastname,
-            'password' => bcrypt($request->password),
-            'c_password' => bcrypt($request->c_password),
-            'email' => $request->email,
-            'phone' => $request->phone,
-            'gender' => $request->gender,
-        ]);
+        $user = User::create($data);
 
-        $token = $user->createToken('authToken')->plainTextToken;
-
-
-        // Log in the user after registration
-        auth()->login($user);
-
-        return response()->json(['message' => 'Registration successful', 'user' => $user , 'userRole' => $user->role],201);
-
+        return response()->json([
+            'message' => 'Votre compte a été créé avec succès.',
+            'user' => $user,
+            'token' => $user->createToken('authToken')->plainTextToken,
+        ], 201);
     }
-
-    // /**
-    //  * Log in the user and generate a token.
-    //  *
-    //  * @param  Request  $request
-    //  * @return \Illuminate\Http\JsonResponse
-    //  */
 
     public function login(Request $request)
     {
-        $credentials = $request->validate([
-            'email' => 'required|string|email',
+        $data = $request->validate([
+            'username' => 'required|string',
             'password' => 'required|string',
         ]);
 
-        if (auth()->attempt($credentials)) {
-            $user = Auth::user();
-            $user->save();
-            $token = $user->createToken('authToken')->plainTextToken;
-            return response()->json([
-                'message' => 'Login successful',
-                'user' => auth()->user(),
-                'token' => $token ,
-                'userRole' => $user->role ,
-                'username' => $user->username,
-                'id' => $user->id
-             ]);
+        // Members can sign in with their username or their email.
+        $field = filter_var($data['username'], FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+        $user = User::where($field, $data['username'])->first();
+
+        if (!$user || !Hash::check($data['password'], $user->password)) {
+            return response()->json(['message' => 'Identifiants incorrects.'], 401);
         }
 
-    return response()->json(['message' => 'Invalid credentials' ], 401);
+        return response()->json([
+            'message' => 'Bienvenue ' . $user->username . ' !',
+            'user' => $user,
+            'token' => $user->createToken('authToken')->plainTextToken,
+        ]);
     }
 
+    public function me(Request $request)
+    {
+        return response()->json(['user' => $request->user()]);
+    }
 
-
-
-    
-
-
-    //logout
     public function logout(Request $request)
     {
-        auth()->user()->tokens()->delete();
+        $request->user()->currentAccessToken()?->delete();
 
-        return response()->json(['message' => 'Logout successful']);
+        return response()->json(['message' => 'Vous êtes déconnecté.']);
     }
-
 }
-
-
-
-    
-

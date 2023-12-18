@@ -9,9 +9,19 @@ class City extends Model
 {
     use HasFactory;
 
+    protected $table = 'city';
+
     protected $fillable = [
-        'id',
         'name',
-        'zipcode',
+        'zip_code',
     ];
+
+    protected $casts = [
+        'zip_code' => 'integer',
+    ];
+
+    public function announcements()
+    {
+        return $this->hasMany(Announcement::class, 'city', 'id');
+    }
 }

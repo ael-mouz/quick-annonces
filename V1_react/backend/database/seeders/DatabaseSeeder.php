@@ -2,21 +2,30 @@
 
 namespace Database\Seeders;
 
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Database\Seeders\UsersSeeder;
+use Database\Seeders\CategorySeeder;
+use Database\Seeders\CitySeeder;
 
 class DatabaseSeeder extends Seeder
 {
     /**
      * Seed the application's database.
      */
-    public function run(): void
+    public function run()
     {
-        // \App\Models\User::factory(10)->create();
+        // Both apps can share one database: only seed it once.
+        if (\App\Models\User::query()->exists()) {
+            $this->command?->info('Database already seeded, skipping.');
 
-        // \App\Models\User::factory()->create([
-        //     'name' => 'Test User',
-        //     'email' => 'test@example.com',
-        // ]);
+            return;
+        }
+
+        $this->call([
+            UsersSeeder::class,
+            CitySeeder::class,
+            CategorySeeder::class,
+            AnnouncementSeeder::class,
+        ]);
     }
 }

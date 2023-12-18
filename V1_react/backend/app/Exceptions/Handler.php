@@ -23,6 +23,12 @@ class Handler extends ExceptionHandler
      */
     public function register(): void
     {
+        $this->renderable(function (\Symfony\Component\HttpKernel\Exception\NotFoundHttpException $e, $request) {
+            if ($request->is('api/*')) {
+                return response()->json(['message' => 'Ressource introuvable.'], 404);
+            }
+        });
+
         $this->reportable(function (Throwable $e) {
             //
         });

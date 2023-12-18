@@ -1,67 +1,58 @@
 <?php
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
-use App\Http\Controllers\UserControler;
 use App\Http\Controllers\CityController;
-use App\Http\Controllers\PostController;
-
+use App\Http\Controllers\UserController;
+use App\Http\Middleware\AdminMiddleware;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
 | API Routes
 |--------------------------------------------------------------------------
-|
-| Here is where you can register API routes for your application. These
-| routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "api" middleware group. Make something great!
-|
 */
 
+Route::get('/health', fn () => ['status' => 'ok']);
 
-// protected routes
-Route::group(['middleware' => ['auth:sanctum']] , function () {
-    Route::delete('/destroy/{id}', [UserControler::class, 'destroy']);
-    Route::put('/update/{id}', [UserControler::class, 'update']);
+// Authentication
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+
+// Public data
+Route::get('/announcements', [AnnouncementController::class, 'index']);
+Route::get('/announcements/{id}', [AnnouncementController::class, 'show'])->whereNumber('id');
+Route::get('/categories', [CategoryController::class, 'index']);
+Route::get('/cities', [CityController::class, 'index']);
+
+// Members
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
 
+    Route::get('/my-announcements', [AnnouncementController::class, 'mine']);
+    Route::post('/announcements', [AnnouncementController::class, 'store']);
+    // POST so pictures can be sent as multipart form data.
+    Route::post('/announcements/{id}', [AnnouncementController::class, 'update'])->whereNumber('id');
+    Route::delete('/announcements/{id}', [AnnouncementController::class, 'destroy'])->whereNumber('id');
 });
 
+// Administration
+Route::middleware(['auth:sanctum', AdminMiddleware::class])->prefix('admin')->group(function () {
+    Route::get('/announcements', [AnnouncementController::class, 'adminIndex']);
+    Route::put('/announcements/{id}/validate', [AnnouncementController::class, 'validateAnnouncement']);
 
-// public User routes
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
-Route::get('/getusers', [UserControler::class, 'getUsers']);
-Route::get('/getuser/{id}', [UserControler::class, 'getSpicificeUser']);
-Route::get('/search/{id}', [UserControler::class, 'search']);
+    Route::get('/users', [UserController::class, 'index']);
+    Route::delete('/users/{id}', [UserController::class, 'destroy']);
 
+    Route::get('/cities/{id}', [CityController::class, 'show']);
+    Route::post('/cities', [CityController::class, 'store']);
+    Route::put('/cities/{id}', [CityController::class, 'update']);
+    Route::delete('/cities/{id}', [CityController::class, 'destroy']);
 
-// Category routes
-Route::post('/category/create', [CategoryController::class, 'create']);
-Route::get('/category/findall', [CategoryController::class, 'index']);
-Route::get('/category/findone/{id}', [CategoryController::class, 'show']);
-Route::post('/category/update/{id}', [CategoryController::class, 'update']);
-Route::get('/category/destroy/{id}', [CategoryController::class, 'destroy']);
-
-
-// Category routes
-Route::post('/city/create', [CityController::class, 'create']);
-Route::get('/city/findall', [CityController::class, 'index']);
-Route::get('/city/findone/{id}', [CityController::class, 'show']);
-Route::post('/city/update/{id}', [CityController::class, 'update']);
-Route::get('/city/destroy/{id}', [CityController::class, 'destroy']);
-
-
-
-// Category routes
-Route::post('/post/create', [PostController::class, 'create']);
-Route::get('/post/findall', [PostController::class, 'index']);
-Route::get('/post/findone/{id}', [PostController::class, 'show']);
-Route::post('/post/update/{id}', [PostController::class, 'update']);
-Route::get('/post/destroy/{id}', [PostController::class, 'destroy']);
-Route::get('/post/search/{title}', [PostController::class, 'search']);
-Route::get('/post/filter', [PostController::class, 'filterData']);
-Route::get('/post/showInvalidatedPosts', [PostController::class, 'showInvalidatedPosts']);
-Route::post('/post/validation/{id}', [PostController::class, 'validation']);
+    Route::get('/categories/{id}', [CategoryController::class, 'show']);
+    Route::post('/categories', [CategoryController::class, 'store']);
+    Route::put('/categories/{id}', [CategoryController::class, 'update']);
+    Route::delete('/categories/{id}', [CategoryController::class, 'destroy']);
+});

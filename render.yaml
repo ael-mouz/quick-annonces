@@ -1,0 +1,71 @@
+# Render Blueprint: deploys the two Laravel services.
+# The React frontend (V1_react/frontend) is deployed on Vercel.
+# Both services share one Postgres database (Neon): set DATABASE_URL on each.
+services:
+  - type: web
+    name: quick-annonce-blade
+    runtime: docker
+    plan: free
+    rootDir: V2_view/backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /announcements
+    envVars:
+      - key: APP_NAME
+        value: Quick Annonces
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        generateValue: true
+      - key: APP_URL
+        sync: false
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_DRIVER
+        value: cookie
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: DEMO_USER_PASSWORD
+        sync: false
+
+  - type: web
+    name: quick-annonce-api
+    runtime: docker
+    plan: free
+    rootDir: V1_react/backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_NAME
+        value: Quick Annonces API
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        generateValue: true
+      - key: APP_URL
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DATABASE_URL
+        sync: false
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: DEMO_USER_PASSWORD
+        sync: false

@@ -1,90 +1,56 @@
 <?php
 
 namespace App\Http\Controllers;
+
 use App\Models\City;
-
-
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class CityController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        $cities = City::all();
-        if($cities) {
-            return response()->json(['number' => count($cities),'cities' => $cities], 201);
-        }
-        return response()->json(['message' => 'No cities found'], 404);
+        return response()->json(['cities' => City::withCount('announcements')->orderBy('name')->get()]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create(Request $request)
-    {
-        $request->validate([
-            'name' => 'required|string',
-            'zipcode' => 'required|string',
-        ]);
-
-        $city = City::create([
-            'name' => $request->name,
-            'zipcode' => $request->zipcode,
-        ]);
-
-        // Return a response indicating success
-        return response()->json(['message' => 'city created successfully' , 'city' => $city], 201);
-    }
-
-   
-    /**
-     * Display the specified resource.
-     */
     public function show(string $id)
     {
-        $city = City::find($id);
-        if($city) {
-            return response()->json(['city' => $city], 201);
-        }
-
-        return response()->json(['message' => 'something happen maybe this city not found'], 404);
-
+        return response()->json(['city' => City::findOrFail($id)]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
+    public function store(Request $request)
     {
-        //
+        $city = City::create($this->validated($request));
+
+        return response()->json(['message' => 'Ville ajoutée avec succès.', 'city' => $city], 201);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request,  $id)
+    public function update(Request $request, string $id)
     {
-        $city = City::find($id);
-        if ($city){
-            $city->update($request->all());
-            return response()->json(['message' => ' city updated sucssefuly','city' => $city], 201);
-        }
-        
-        return response()->json(['message' => ' something happen maybe this city not found'], 404);
+        $city = City::findOrFail($id);
+        $city->update($this->validated($request, $city->id));
+
+        return response()->json(['message' => 'Ville mise à jour avec succès.', 'city' => $city]);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(string $id)
     {
-        if (City::destroy($id)){
-            return response()->json(['message' => ' city deleted sucssefuly'], 201);
+        $city = City::withCount('announcements')->findOrFail($id);
+
+        if ($city->announcements_count > 0) {
+            return response()->json(['message' => 'Impossible de supprimer une ville qui contient des annonces.'], 422);
         }
-        
-        return response()->json(['message' => ' something happen maybe this city not found'], 404);
+
+        $city->delete();
+
+        return response()->json(['message' => 'Ville supprimée avec succès.']);
+    }
+
+    private function validated(Request $request, ?int $ignoreId = null): array
+    {
+        return $request->validate([
+            'name' => ['required', 'string', 'max:255', Rule::unique('city', 'name')->ignore($ignoreId)],
+            'zip_code' => 'required|integer|min:0',
+        ]);
     }
 }

@@ -39,7 +39,7 @@ class Announcement extends Model
         'is_validated' => 'boolean',
     ];
 
-    protected $appends = ['picture_urls', 'cover_url'];
+    protected $appends = ['picture_urls', 'picture_urls_by_field', 'cover_url'];
 
     public function categoryRelation()
     {
@@ -91,6 +91,13 @@ class Announcement extends Model
             ->map(fn ($field) => self::pictureUrl($this->{$field}))
             ->filter()
             ->values()
+            ->all();
+    }
+
+    public function getPictureUrlsByFieldAttribute(): array
+    {
+        return collect(self::PICTURES)
+            ->mapWithKeys(fn ($field) => [$field => self::pictureUrl($this->{$field})])
             ->all();
     }
 

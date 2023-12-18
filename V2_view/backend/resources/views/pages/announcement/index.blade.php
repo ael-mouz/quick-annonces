@@ -27,7 +27,7 @@
             <input type="hidden" name="search" value="{{ request('search') }}">
         @endif
         <div class="row g-3 align-items-end">
-            <div class="col-sm-6 col-xl-3">
+            <div class="col-md-4">
                 <label class="form-label" for="category">Catégorie</label>
                 <select id="category" name="category" class="form-select">
                     <option value="">Toutes</option>
@@ -40,7 +40,7 @@
                     @endforeach
                 </select>
             </div>
-            <div class="col-sm-6 col-xl-2">
+            <div class="col-md-4">
                 <label class="form-label" for="city">Ville</label>
                 <select id="city" name="city" class="form-select">
                     <option value="">Toutes</option>
@@ -49,17 +49,17 @@
                     @endforeach
                 </select>
             </div>
-            <div class="col-6 col-xl-2">
+            <div class="col-6 col-md-4 order-md-2">
                 <label class="form-label" for="min_price">Prix min (DH)</label>
                 <input id="min_price" type="number" min="0" name="min_price" class="form-control"
                     value="{{ request('min_price') }}">
             </div>
-            <div class="col-6 col-xl-2">
+            <div class="col-6 col-md-4 order-md-3">
                 <label class="form-label" for="max_price">Prix max (DH)</label>
                 <input id="max_price" type="number" min="0" name="max_price" class="form-control"
                     value="{{ request('max_price') }}">
             </div>
-            <div class="col-sm-6 col-xl-2">
+            <div class="col-md-4 order-md-1">
                 <label class="form-label" for="sort">Trier par</label>
                 @php $sortValue = request('sort', 'created_at') . '|' . request('order', 'desc'); @endphp
                 <select id="sort" class="form-select" onchange="const [s,o]=this.value.split('|');this.form.sort.value=s;this.form.order.value=o;">
@@ -72,7 +72,7 @@
                 <input type="hidden" name="sort" value="{{ request('sort', 'created_at') }}">
                 <input type="hidden" name="order" value="{{ request('order', 'desc') }}">
             </div>
-            <div class="col-sm-6 col-xl-1 d-flex gap-2">
+            <div class="col-md-4 order-md-4 d-flex gap-2">
                 <button type="submit" class="btn btn-primary flex-grow-1">Filtrer</button>
             </div>
         </div>
