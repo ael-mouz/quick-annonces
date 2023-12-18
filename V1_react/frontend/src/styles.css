@@ -238,6 +238,7 @@ img {
     background: var(--qa-primary);
     color: #fff;
     gap: 2px;
+    white-space: nowrap;
     line-height: 1.05;
     padding: 0 1.1rem;
     text-align: center;
@@ -809,4 +810,20 @@ nav p.small.text-muted {
     background: var(--qa-danger);
     border-color: var(--qa-danger);
     color: #fff;
+}
+
+@media (max-width: 575.98px) {
+    .qa-cta-icon {
+        width: 40px;
+    }
+
+    .qa-cta-label {
+        padding: 0 0.75rem;
+        font-size: 0.62rem;
+        letter-spacing: 0.03em;
+    }
+
+    .qa-cta-label strong {
+        font-size: 0.95rem;
+    }
 }
