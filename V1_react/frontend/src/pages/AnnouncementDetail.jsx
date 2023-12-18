@@ -125,10 +125,10 @@ const AnnouncementDetail = () => {
                             <>
                                 <hr />
                                 <div className="d-flex gap-2">
-                                    <Link to={`/announcements/${ann.id}/edit`} className="btn btn-outline-primary flex-grow-1">
+                                    <Link to={`/announcements/${ann.id}/edit`} className="qa-action qa-action-edit qa-action-lg flex-grow-1">
                                         Modifier
                                     </Link>
-                                    <button className="btn btn-outline-danger flex-grow-1" onClick={remove}>
+                                    <button className="qa-action qa-action-delete qa-action-lg flex-grow-1" onClick={remove}>
                                         Supprimer
                                     </button>
                                 </div>

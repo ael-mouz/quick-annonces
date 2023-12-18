@@ -55,10 +55,10 @@ const Cities = () => {
                                         <td>{c.zip_code}</td>
                                         <td>{c.announcements_count}</td>
                                         <td className="text-end text-nowrap">
-                                            <Link to={`/city/${c.id}/edit`} className="btn btn-sm btn-outline-primary me-1">
+                                            <Link to={`/city/${c.id}/edit`} className="qa-action qa-action-edit">
                                                 Modifier
                                             </Link>
-                                            <button className="btn btn-sm btn-outline-danger" onClick={() => remove(c)}>
+                                            <button className="qa-action qa-action-delete" onClick={() => remove(c)}>
                                                 Supprimer
                                             </button>
                                         </td>

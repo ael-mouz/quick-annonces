@@ -30,18 +30,18 @@
                                 <form action="{{ route('validate_announcement', $ann->id) }}" method="POST" class="d-inline">
                                     @csrf
                                     @method('PUT')
-                                    <button type="submit" class="btn btn-sm btn-success">Valider</button>
+                                    <button type="submit" class="qa-action qa-action-validate">Valider</button>
                                 </form>
                             @endif
                             @if (in_array('edit', $actions))
-                                <a href="{{ route('edit_announcements', $ann->id) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                                <a href="{{ route('edit_announcements', $ann->id) }}" class="qa-action qa-action-edit">Modifier</a>
                             @endif
                             @if (in_array('delete', $actions))
                                 <form action="{{ route('delete_announcements', $ann->id) }}" method="POST" class="d-inline"
                                     onsubmit="return confirm('Supprimer cette annonce ?')">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                                    <button type="submit" class="qa-action qa-action-delete">Supprimer</button>
                                 </form>
                             @endif
                         </td>

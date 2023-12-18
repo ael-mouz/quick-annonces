@@ -60,12 +60,12 @@
                 @if ($announcement->canBeManagedBy(auth()->user()))
                     <hr>
                     <div class="d-flex gap-2">
-                        <a href="{{ route('edit_announcements', $announcement->id) }}" class="btn btn-outline-primary flex-grow-1">Modifier</a>
+                        <a href="{{ route('edit_announcements', $announcement->id) }}" class="qa-action qa-action-edit qa-action-lg flex-grow-1">Modifier</a>
                         <form action="{{ route('delete_announcements', $announcement->id) }}" method="POST" class="flex-grow-1"
                             onsubmit="return confirm('Supprimer cette annonce ?')">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="btn btn-outline-danger w-100">Supprimer</button>
+                            <button type="submit" class="qa-action qa-action-delete qa-action-lg w-100">Supprimer</button>
                         </form>
                     </div>
                 @endif

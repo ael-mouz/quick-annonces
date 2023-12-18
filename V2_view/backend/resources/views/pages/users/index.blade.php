@@ -40,7 +40,7 @@
                                             onsubmit="return confirm('Supprimer ce membre et ses annonces ?')">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                                            <button type="submit" class="qa-action qa-action-delete">Supprimer</button>
                                         </form>
                                     @endif
                                 </td>

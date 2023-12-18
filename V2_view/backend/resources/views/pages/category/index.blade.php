@@ -30,12 +30,12 @@
                                 <td class="text-muted">{{ $cat->description }}</td>
                                 <td>{{ $cat->announcements_count }}</td>
                                 <td class="text-end text-nowrap">
-                                    <a href="{{ route('edit_category', $cat->id) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                                    <a href="{{ route('edit_category', $cat->id) }}" class="qa-action qa-action-edit">Modifier</a>
                                     <form action="{{ route('delete_category', $cat->id) }}" method="POST" class="d-inline"
                                         onsubmit="return confirm('Supprimer cette catégorie ?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                                        <button type="submit" class="qa-action qa-action-delete">Supprimer</button>
                                     </form>
                                 </td>
                             </tr>

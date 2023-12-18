@@ -48,7 +48,7 @@ const Users = () => {
                                             <td className="text-end">
                                                 {u.id !== me.id && (
                                                     <button
-                                                        className="btn btn-sm btn-outline-danger"
+                                                        className="qa-action qa-action-delete"
                                                         onClick={() => remove(`/admin/users/${u.id}`, "Supprimer ce membre et ses annonces ?")}
                                                     >
                                                         Supprimer

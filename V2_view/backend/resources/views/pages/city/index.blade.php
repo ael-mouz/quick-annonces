@@ -28,12 +28,12 @@
                                 <td>{{ $ct->zip_code }}</td>
                                 <td>{{ $ct->announcements_count }}</td>
                                 <td class="text-end text-nowrap">
-                                    <a href="{{ route('edit_city', $ct->id) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                                    <a href="{{ route('edit_city', $ct->id) }}" class="qa-action qa-action-edit">Modifier</a>
                                     <form action="{{ route('delete_city', $ct->id) }}" method="POST" class="d-inline"
                                         onsubmit="return confirm('Supprimer cette ville ?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                                        <button type="submit" class="qa-action qa-action-delete">Supprimer</button>
                                     </form>
                                 </td>
                             </tr>

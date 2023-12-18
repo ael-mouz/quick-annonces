@@ -41,17 +41,17 @@ const AnnouncementTable = ({ items, actions = [], showOwner = false, onValidate,
                             <td className="text-nowrap">{formatDate(ann.created_at)}</td>
                             <td className="text-end text-nowrap">
                                 {actions.includes("validate") && (
-                                    <button className="btn btn-sm btn-success me-1" onClick={() => onValidate(ann)}>
+                                    <button className="qa-action qa-action-validate" onClick={() => onValidate(ann)}>
                                         Valider
                                     </button>
                                 )}
                                 {actions.includes("edit") && (
-                                    <Link to={`/announcements/${ann.id}/edit`} className="btn btn-sm btn-outline-primary me-1">
+                                    <Link to={`/announcements/${ann.id}/edit`} className="qa-action qa-action-edit">
                                         Modifier
                                     </Link>
                                 )}
                                 {actions.includes("delete") && (
-                                    <button className="btn btn-sm btn-outline-danger" onClick={() => onDelete(ann)}>
+                                    <button className="qa-action qa-action-delete" onClick={() => onDelete(ann)}>
                                         Supprimer
                                     </button>
                                 )}
