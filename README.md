@@ -2,9 +2,9 @@
 
 <img src="V2_view/backend/public/img/logo.png" alt="Quick Annonces" width="280">
 
-### Achetez - Vendez en un Click
+## Quick Annonces
 
-A classified ads website built as a final year project (PFE). It comes in two versions: a **Laravel + Blade** web app, and a **React** single-page app on top of a **Laravel REST API**. Both versions have the same features and share one database.
+Browse listings across Morocco, filter by city and budget, and contact sellers directly. Members can publish photo listings after moderator approval.
 
 ![Laravel](https://img.shields.io/badge/Laravel-10-FF2D20?logo=laravel&logoColor=white)
 ![PHP](https://img.shields.io/badge/PHP-8.1-777BB4?logo=php&logoColor=white)
@@ -43,7 +43,7 @@ A classified ads website built as a final year project (PFE). It comes in two ve
 
 Quick Annonces lets anyone browse ads for real estate, electronics, home goods, vehicles, jobs and personal items across Moroccan cities. Members post ads with up to 5 photos, and an administrator approves each ad before it goes public.
 
-The project was built twice, to compare two common ways of building a Laravel application:
+This final-year project compares two Laravel architectures. The live demo uses Blade.
 
 | | V1: React + API | V2: Laravel Blade |
 | --- | --- | --- |
@@ -213,7 +213,7 @@ Base URL: `https://quick-annonce-api.onrender.com/api`. Routes marked 🔒 need 
 ## Project structure
 
 ```
-Quick_Annonce/
+quick-annonces/
 ├── V1_react/
 │   ├── backend/          Laravel 10 REST API (Sanctum)
 │   └── frontend/         React 18 app (CRA, React Router, Axios)
@@ -225,6 +225,11 @@ Quick_Annonce/
 ```
 
 ## Run it locally
+
+~~~bash
+git clone https://github.com/ael-mouz/quick-annonces.git
+cd quick-annonces
+~~~
 
 Requirements: PHP 8.1 or 8.2, Composer, MySQL or PostgreSQL, and Node 18+ for the React app.
 
@@ -239,7 +244,7 @@ php artisan migrate --seed
 php artisan serve             # http://127.0.0.1:8000
 ```
 
-If both apps run at the same time, start the API on another port: `php artisan serve --port=8001`.
+When both apps share a database, run migrations and seed data once. Start the API with `php artisan serve --port=8001` to match the React configuration below.
 
 **React app** (`V1_react/frontend`)
 
