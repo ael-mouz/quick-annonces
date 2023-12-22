@@ -36,10 +36,36 @@
         </div>
     </main>
 
-    <footer class="qa-footer py-3 mt-4">
-        <div class="container-xxl px-3 px-lg-4 d-flex flex-wrap justify-content-between gap-2">
-            <span>© {{ date('Y') }} Quick Annonces · Achetez - Vendez en un Click</span>
-            <a href="{{ route('announcement') }}" class="text-white">Toutes les annonces</a>
+    <footer class="qa-footer mt-5">
+        <div class="container-xxl px-3 px-lg-4">
+            <div class="qa-footer-grid">
+                <div>
+                    <div class="qa-footer-brand">Quick Annonces</div>
+                    <p class="qa-footer-text">Achetez et vendez en un click partout au Maroc : immobilier, multimédia, véhicules, emploi et bien plus.</p>
+                </div>
+                <div>
+                    <div class="qa-footer-title">Catégories</div>
+                    <ul class="qa-footer-links">
+                        @foreach (\App\Models\Category::GROUP_LABELS as $slug => $label)
+                            <li><a href="{{ url('/announcements/' . $slug) }}">{{ $label }}</a></li>
+                        @endforeach
+                    </ul>
+                </div>
+                <div>
+                    <div class="qa-footer-title">Mon compte</div>
+                    <ul class="qa-footer-links">
+                        @auth
+                            <li><a href="{{ route('my_announcement') }}">Mes annonces</a></li>
+                            <li><a href="{{ route('create_announcement') }}">Déposer une annonce</a></li>
+                        @else
+                            <li><a href="{{ route('home') }}#register">Créer un compte</a></li>
+                            <li><a href="{{ route('home') }}#login">Se connecter</a></li>
+                        @endauth
+                        <li><a href="{{ route('announcement') }}">Toutes les annonces</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="qa-footer-bottom">© {{ date('Y') }} Quick Annonces · Achetez - Vendez en un Click</div>
         </div>
     </footer>
 

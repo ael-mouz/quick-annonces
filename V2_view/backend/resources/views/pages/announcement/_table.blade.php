@@ -16,7 +16,7 @@
             <tbody>
                 @foreach ($announcement as $ann)
                     <tr>
-                        <td><img class="qa-thumb" src="{{ $ann->cover_url }}" alt=""></td>
+                        <td><img class="qa-thumb" src="{{ $ann->thumb_url }}" alt=""></td>
                         <td>
                             <a href="{{ route('show_announcement', $ann->id) }}" class="fw-semibold">{{ $ann->title }}</a>
                             <div class="small text-muted">{{ $ann->categoryRelation?->sub_cat }}@if (!empty($showOwner)) · {{ $ann->username }}@endif</div>

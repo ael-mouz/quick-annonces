@@ -13,6 +13,7 @@ Browse listings across Morocco, filter by city and budget, and contact sellers d
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-4169E1?logo=postgresql&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-local-4479A1?logo=mysql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Render-2496ED?logo=docker&logoColor=white)
+[![End-to-end tests](https://github.com/ael-mouz/quick-annonces/actions/workflows/e2e.yml/badge.svg)](https://github.com/ael-mouz/quick-annonces/actions/workflows/e2e.yml)
 
 **[Live demo (Blade)](https://quick-annonce-blade.onrender.com)** · **[REST API](https://quick-annonce-api.onrender.com/api/health)**
 
@@ -36,6 +37,7 @@ Browse listings across Morocco, filter by city and budget, and contact sellers d
 - [REST API](#rest-api)
 - [Project structure](#project-structure)
 - [Run it locally](#run-it-locally)
+- [Tests](#tests)
 - [Deployment](#deployment)
 - [Authors](#authors)
 
@@ -78,7 +80,8 @@ Both apps use the same schema, the same seed data and the same design, so a user
 - French interface, French validation messages and custom error pages (403, 404, 419, 500)
 - Access rules enforced on the server: members can only change their own ads, and admin pages are protected
 - Uploaded photos are stored on Cloudinary in production
-- Tested end to end with Playwright: 33 checks on the Blade app and 36 on the React app
+- Tested end to end with Playwright: 33 checks on the Blade app and 36 on the React app, run by GitHub Actions on every push
+- Cards load small thumbnails resized by Cloudinary and Unsplash, so listing pages stay fast
 
 ## Screenshots
 
@@ -219,6 +222,8 @@ quick-annonces/
 │   └── frontend/         React 18 app (CRA, React Router, Axios)
 ├── V2_view/
 │   └── backend/          Laravel 10 + Blade web app
+├── tests/e2e/            Playwright browser tests for both apps
+├── .github/workflows/    CI: runs the tests on every push
 ├── docs/screenshots/     Images used in this README
 ├── database.drawio       Database design
 └── render.yaml           Render blueprint for both Laravel services
@@ -256,6 +261,19 @@ npm start                     # http://localhost:3000
 ```
 
 The seeder creates cities, categories, 6 demo sellers and about 50 demo ads with photos. The demo member account is `user` / `user`. The admin account is `admin`, with the password set by `ADMIN_PASSWORD` (`admin` by default locally).
+
+## Tests
+
+The `tests/e2e` folder holds browser tests that click through both apps like a real user: register, post an ad with photos, moderation, search and filters, access rules, and admin pages.
+
+```bash
+cd tests/e2e
+npm install && npx playwright install chromium
+BLADE_URL=http://127.0.0.1:8000 npm run test:blade
+REACT_URL=http://127.0.0.1:3000 npm run test:react
+```
+
+GitHub Actions runs both suites on every push to `main` against a fresh Postgres database (see [`.github/workflows/e2e.yml`](.github/workflows/e2e.yml)).
 
 ## Deployment
 

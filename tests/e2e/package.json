@@ -1,0 +1,13 @@
+{
+  "name": "quick-annonces-e2e",
+  "private": true,
+  "description": "Browser tests for both versions of Quick Annonces",
+  "scripts": {
+    "test:blade": "node blade.test.js",
+    "test:react": "node react.test.js",
+    "test": "node blade.test.js && node react.test.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}

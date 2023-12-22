@@ -22,7 +22,7 @@ const AnnouncementTable = ({ items, actions = [], showOwner = false, onValidate,
                     {items.map((ann) => (
                         <tr key={ann.id}>
                             <td>
-                                <img className="qa-thumb" src={ann.cover_url} alt="" />
+                                <img className="qa-thumb" src={ann.thumb_url || ann.cover_url} alt="" />
                             </td>
                             <td>
                                 <Link to={`/announcements/${ann.id}`} className="fw-semibold">
