@@ -2,14 +2,21 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CategoryRequest;
 use App\Models\Category;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
+/**
+ * @tags Catégories
+ */
 class CategoryController extends Controller
 {
     /**
-     * Public: all sub categories plus the main groups used by the navigation.
+     * List categories
+     *
+     * Every sub category with its number of ads, plus the 6 main groups used by the navigation
+     * (`slug` is the value to pass as `group` when listing ads).
+     *
+     * @unauthenticated
      */
     public function index()
     {
@@ -23,26 +30,40 @@ class CategoryController extends Controller
         ]);
     }
 
+    /**
+     * Show a category (admin)
+     */
     public function show(string $id)
     {
         return response()->json(['category' => Category::findOrFail($id)]);
     }
 
-    public function store(Request $request)
+    /**
+     * Add a category (admin)
+     */
+    public function store(CategoryRequest $request)
     {
-        $category = Category::create($this->validated($request));
+        $category = Category::create($request->validated());
 
         return response()->json(['message' => 'Catégorie ajoutée avec succès.', 'category' => $category], 201);
     }
 
-    public function update(Request $request, string $id)
+    /**
+     * Edit a category (admin)
+     */
+    public function update(CategoryRequest $request, string $id)
     {
         $category = Category::findOrFail($id);
-        $category->update($this->validated($request));
+        $category->update($request->validated());
 
         return response()->json(['message' => 'Catégorie mise à jour avec succès.', 'category' => $category]);
     }
 
+    /**
+     * Delete a category (admin)
+     *
+     * Refused with 422 while the category still has ads.
+     */
     public function destroy(string $id)
     {
         $category = Category::withCount('announcements')->findOrFail($id);
@@ -54,14 +75,5 @@ class CategoryController extends Controller
         $category->delete();
 
         return response()->json(['message' => 'Catégorie supprimée avec succès.']);
-    }
-
-    private function validated(Request $request): array
-    {
-        return $request->validate([
-            'cat' => ['required', Rule::in(array_values(Category::GROUPS))],
-            'sub_cat' => 'required|string|max:255',
-            'description' => 'required|string|max:255',
-        ]);
     }
 }

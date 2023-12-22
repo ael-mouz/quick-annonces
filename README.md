@@ -15,7 +15,7 @@ Browse listings across Morocco, filter by city and budget, and contact sellers d
 ![Docker](https://img.shields.io/badge/Docker-Render-2496ED?logo=docker&logoColor=white)
 [![End-to-end tests](https://github.com/ael-mouz/quick-annonces/actions/workflows/e2e.yml/badge.svg)](https://github.com/ael-mouz/quick-annonces/actions/workflows/e2e.yml)
 
-**[Live demo (Blade)](https://quick-annonce-blade.onrender.com)** · **[REST API](https://quick-annonce-api.onrender.com/api/health)**
+**[Live demo (Blade)](https://quick-annonce-blade.onrender.com)** · **[REST API](https://quick-annonce-api.onrender.com/api/health)** · **[API docs](https://quick-annonce-api.onrender.com/docs/api)**
 
 <sub>Hosted on a free plan: the first visit can take about 30 seconds while the server wakes up.</sub>
 
@@ -35,6 +35,8 @@ Browse listings across Morocco, filter by city and budget, and contact sellers d
 - [Architecture](#architecture)
 - [Database](#database)
 - [REST API](#rest-api)
+  - [API documentation](#api-documentation)
+  - [Using the API](#using-the-api)
 - [Project structure](#project-structure)
 - [Run it locally](#run-it-locally)
 - [Tests](#tests)
@@ -52,6 +54,7 @@ This final-year project compares two Laravel architectures. The live demo uses B
 | Rendering | Client side (React 18, React Router) | Server side (Blade templates) |
 | Backend | Laravel 10 JSON API | Laravel 10 MVC |
 | Auth | Sanctum bearer tokens | Session cookies |
+| Docs | OpenAPI with Scramble, at `/docs/api` | |
 | Folder | `V1_react/frontend`, `V1_react/backend` | `V2_view/backend` |
 | Hosting | Vercel (app) + Render (API) | Render |
 
@@ -212,6 +215,39 @@ Base URL: `https://quick-annonce-api.onrender.com/api`. Routes marked 🔒 need 
 | `PUT` | `/admin/announcements/{id}/validate` 👑 | Approve an ad |
 | `GET` / `DELETE` | `/admin/users` 👑 | Manage members |
 | `POST` / `PUT` / `DELETE` | `/admin/cities`, `/admin/categories` 👑 | Manage reference data |
+
+### API documentation
+
+Interactive docs, generated from the code with [Scramble](https://scramble.dedoc.co) (OpenAPI 3.1):
+
+- **Browse and try it:** [quick-annonce-api.onrender.com/docs/api](https://quick-annonce-api.onrender.com/docs/api)
+- **OpenAPI file:** [`/docs/api.json`](https://quick-annonce-api.onrender.com/docs/api.json), to import into Postman, Insomnia or a client generator
+
+Request bodies come from the form requests (`app/Http/Requests`), and summaries from the controller docblocks. Query filters, bearer auth and response models are added in [`app/Docs/ApiDocumentation.php`](V1_react/backend/app/Docs/ApiDocumentation.php). The docs stay in sync with the routes, so there is nothing to update by hand. Locally they are at `http://127.0.0.1:8001/docs/api`.
+
+| Overview and authentication | Endpoint with filters and "Try it" | Response model |
+| --- | --- | --- |
+| <img src="docs/screenshots/api-docs-overview.jpg" alt="API docs overview"> | <img src="docs/screenshots/api-docs-endpoint.jpg" alt="API docs endpoint"> | <img src="docs/screenshots/api-docs-schema.jpg" alt="API docs schema"> |
+
+### Using the API
+
+```bash
+API=https://quick-annonce-api.onrender.com/api
+
+# 1. Sign in and keep the token
+TOKEN=$(curl -s -X POST $API/login -H 'Accept: application/json' \
+  -d username=user -d password=user | jq -r .token)
+
+# 2. Public route: search phones under 6000 DH, cheapest first
+curl -s "$API/announcements?group=multimedia&max_price=6000&sort=price&order=asc" -H 'Accept: application/json'
+
+# 3. Protected route: post an ad with a photo (it waits for an admin's validation)
+curl -s -X POST $API/announcements -H 'Accept: application/json' -H "Authorization: Bearer $TOKEN" \
+  -F title='Vélo de route' -F description='Cadre aluminium, très bon état' -F price=2500 \
+  -F category=1 -F city=1 -F email=user@example.com -F phone=0600000000 -F picture_1=@velo.jpg
+```
+
+Errors are JSON: `401` without a valid token, `403` for a member on an admin route, `404` for an unknown id, and `422` with an `errors` object (French messages) when validation fails.
 
 ## Project structure
 

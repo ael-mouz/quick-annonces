@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Docs\ApiDocumentation;
+use Dedoc\Scramble\Scramble;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
@@ -24,5 +26,8 @@ class AppServiceProvider extends ServiceProvider
         if ($this->app->environment('production')) {
             URL::forceScheme('https');
         }
+
+        // OpenAPI docs served at /docs/api: Scramble reads the routes and form requests, ApiDocumentation adds the rest.
+        Scramble::afterOpenApiGenerated(fn ($openApi) => (new ApiDocumentation())($openApi));
     }
 }

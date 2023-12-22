@@ -6,8 +6,18 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
+/**
+ * @tags Authentification
+ */
 class AuthController extends Controller
 {
+    /**
+     * Create an account
+     *
+     * Creates a member account and returns a token, like `login`.
+     *
+     * @unauthenticated
+     */
     public function register(Request $request)
     {
         $data = $request->validate([
@@ -29,6 +39,14 @@ class AuthController extends Controller
         ], 201);
     }
 
+    /**
+     * Sign in
+     *
+     * Sign in with a username or an email. Send the returned `token` as `Authorization: Bearer <token>`
+     * on every protected request. Limited to 10 attempts per minute.
+     *
+     * @unauthenticated
+     */
     public function login(Request $request)
     {
         $data = $request->validate([
@@ -51,11 +69,19 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * Current user
+     */
     public function me(Request $request)
     {
         return response()->json(['user' => $request->user()]);
     }
 
+    /**
+     * Sign out
+     *
+     * Revokes the token used for this request.
+     */
     public function logout(Request $request)
     {
         $request->user()->currentAccessToken()?->delete();

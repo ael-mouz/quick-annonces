@@ -5,10 +5,15 @@ namespace App\Http\Controllers;
 use App\Models\Announcement;
 use App\Models\Category;
 use App\Models\User;
+use App\Http\Requests\AnnouncementRequest;
+use App\Http\Requests\StoreAnnouncementRequest;
 use App\Services\ImageStorage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
+/**
+ * @tags Annonces
+ */
 class AnnouncementController extends Controller
 {
     private const PER_PAGE = 8;
@@ -20,7 +25,11 @@ class AnnouncementController extends Controller
     }
 
     /**
-     * Public listing with search, filters and sorting.
+     * List published ads
+     *
+     * Published ads, newest first, 8 per page. Combine the query parameters to search, filter and sort.
+     *
+     * @unauthenticated
      */
     public function index(Request $request)
     {
@@ -29,6 +38,14 @@ class AnnouncementController extends Controller
         );
     }
 
+    /**
+     * Show an ad
+     *
+     * One ad with its category, its city and up to 4 similar ads. A pending ad is only visible to its owner
+     * and to admins (send the token); `can_manage` tells whether the caller may edit it.
+     *
+     * @unauthenticated
+     */
     public function show(Request $request, string $id)
     {
         $announcement = Announcement::with(['categoryRelation', 'cityRelation'])->findOrFail($id);
@@ -53,6 +70,11 @@ class AnnouncementController extends Controller
         ]);
     }
 
+    /**
+     * List my ads
+     *
+     * The signed-in member's ads, published or pending, 8 per page.
+     */
     public function mine(Request $request)
     {
         $user = $request->user();
@@ -68,9 +90,15 @@ class AnnouncementController extends Controller
         );
     }
 
-    public function store(Request $request)
+    /**
+     * Post an ad
+     *
+     * Send `multipart/form-data` with 1 to 5 photos. A member's ad waits for an admin to validate it;
+     * an admin's ad is published at once.
+     */
+    public function store(StoreAnnouncementRequest $request)
     {
-        $data = $request->validate($this->rules(true));
+        $data = $request->validated();
         $user = $request->user();
 
         $announcement = new Announcement($this->attributes($data));
@@ -89,10 +117,17 @@ class AnnouncementController extends Controller
         ], 201);
     }
 
-    public function update(Request $request, string $id)
+    /**
+     * Edit an ad
+     *
+     * Only the owner or an admin. Uses `POST` so photos can be sent as `multipart/form-data`.
+     * Photos you don't send are kept; list fields in `remove_pictures` to delete them.
+     * An edited member ad goes back to moderation.
+     */
+    public function update(AnnouncementRequest $request, string $id)
     {
         $announcement = $this->findManageable($request, $id);
-        $data = $request->validate($this->rules(false));
+        $data = $request->validated();
 
         $announcement->fill($this->attributes($data));
         $this->storePictures($request, $announcement);
@@ -116,6 +151,11 @@ class AnnouncementController extends Controller
         ]);
     }
 
+    /**
+     * Delete an ad
+     *
+     * Only the owner or an admin.
+     */
     public function destroy(Request $request, string $id)
     {
         $this->findManageable($request, $id)->delete();
@@ -124,7 +164,9 @@ class AnnouncementController extends Controller
     }
 
     /**
-     * Admin: every ad, or only the ones waiting for validation.
+     * List all ads (admin)
+     *
+     * Every ad, newest first, or only the ads waiting for validation with `status=pending` (oldest first).
      */
     public function adminIndex(Request $request)
     {
@@ -139,6 +181,11 @@ class AnnouncementController extends Controller
         return response()->json($query->paginate(self::PER_PAGE));
     }
 
+    /**
+     * Validate an ad (admin)
+     *
+     * Publishes a pending ad.
+     */
     public function validateAnnouncement(string $id)
     {
         $announcement = Announcement::findOrFail($id);
@@ -198,26 +245,6 @@ class AnnouncementController extends Controller
         abort_unless($announcement->canBeManagedBy($request->user()), 403, 'Action non autorisée.');
 
         return $announcement;
-    }
-
-    private function rules(bool $creating): array
-    {
-        $picture = 'image|mimes:jpeg,png,jpg,gif,webp|max:4096';
-
-        return [
-            'email' => 'required|email|max:255',
-            'phone' => 'nullable|string|max:20',
-            'category' => 'required|exists:category,id',
-            'city' => 'required|exists:city,id',
-            'title' => 'required|string|max:255',
-            'description' => 'required|string|max:5000',
-            'price' => 'required|numeric|min:0',
-            'picture_1' => ($creating ? 'required|' : 'nullable|') . $picture,
-            'picture_2' => 'nullable|' . $picture,
-            'picture_3' => 'nullable|' . $picture,
-            'picture_4' => 'nullable|' . $picture,
-            'picture_5' => 'nullable|' . $picture,
-        ];
     }
 
     private function attributes(array $data): array

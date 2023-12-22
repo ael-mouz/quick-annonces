@@ -2,37 +2,60 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CityRequest;
 use App\Models\City;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
+/**
+ * @tags Villes
+ */
 class CityController extends Controller
 {
+    /**
+     * List cities
+     *
+     * Every city with its number of ads, sorted by name.
+     *
+     * @unauthenticated
+     */
     public function index()
     {
         return response()->json(['cities' => City::withCount('announcements')->orderBy('name')->get()]);
     }
 
+    /**
+     * Show a city (admin)
+     */
     public function show(string $id)
     {
         return response()->json(['city' => City::findOrFail($id)]);
     }
 
-    public function store(Request $request)
+    /**
+     * Add a city (admin)
+     */
+    public function store(CityRequest $request)
     {
-        $city = City::create($this->validated($request));
+        $city = City::create($request->validated());
 
         return response()->json(['message' => 'Ville ajoutée avec succès.', 'city' => $city], 201);
     }
 
-    public function update(Request $request, string $id)
+    /**
+     * Edit a city (admin)
+     */
+    public function update(CityRequest $request, string $id)
     {
         $city = City::findOrFail($id);
-        $city->update($this->validated($request, $city->id));
+        $city->update($request->validated());
 
         return response()->json(['message' => 'Ville mise à jour avec succès.', 'city' => $city]);
     }
 
+    /**
+     * Delete a city (admin)
+     *
+     * Refused with 422 while the city still has ads.
+     */
     public function destroy(string $id)
     {
         $city = City::withCount('announcements')->findOrFail($id);
@@ -44,13 +67,5 @@ class CityController extends Controller
         $city->delete();
 
         return response()->json(['message' => 'Ville supprimée avec succès.']);
-    }
-
-    private function validated(Request $request, ?int $ignoreId = null): array
-    {
-        return $request->validate([
-            'name' => ['required', 'string', 'max:255', Rule::unique('city', 'name')->ignore($ignoreId)],
-            'zip_code' => 'required|integer|min:0',
-        ]);
     }
 }
